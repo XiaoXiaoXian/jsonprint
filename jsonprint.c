@@ -13,6 +13,7 @@ static jsonprint_t * dec_string_signed( const char * name, int dec );
 static jsonprint_t * dec_string_unsigned( const char * name, unsigned int dec );
 static jsonprint_t * dec_float( const char * name, float dec );
 static jsonprint_t * str( const char * name, const char * pstr );
+static jsonprint_t * object( const char * name, const char * pobject_str );
 static jsonprint_t * array_dec_signed( const char * name, int * dec, size_t number );
 static jsonprint_t * array_dec_unsigned( const char * name, unsigned int * dec, size_t number );
 static jsonprint_t * array_dec_string_signed( const char * name, int * dec, size_t number );
@@ -32,6 +33,7 @@ static jsonprint_t _jsonprint = {
     .dec_string_unsigned       = dec_string_unsigned,
     .dec_float                 = dec_float,
     .str                       = str,
+    .object                    = object,
     .array_dec_signed          = array_dec_signed,
     .array_dec_unsigned        = array_dec_unsigned,
     .array_dec_string_signed   = array_dec_string_signed,
@@ -195,7 +197,39 @@ static jsonprint_t * str( const char * name, const char * pstr ){
 
     return p;
 }
+static jsonprint_t * object( const char * name, const char * pobject_str ){
+    jsonprint_t * p = &_jsonprint;
+    if( !p->_current ){
+        return p;
+    }
+    if( pobject_str == NULL ){
+        const char * format = ",\"%s\":null";
+        if( '{' == *(p->_current-1) ){
+            format = "\"%s\":null";
+        }
+        int n = snprintf(p->_current, p->_tail - p->_current, format, name);
+        if( n < 0 ){
+            p->_current = NULL;
+            p->_begin = NULL;
+            return p;
+        }
+        p->_current += n;
+        return p;
+    }
+    const char * format = ",\"%s\":%s";
+    if( '{' == *(p->_current-1) ){
+        format = "\"%s\":%s";
+    }
+    int n = snprintf(p->_current, p->_tail - p->_current, format, name, pobject_str);
+    if( n < 0 ){
+        p->_current = NULL;
+        p->_begin = NULL;
+        return p;
+    }
+    p->_current += n;
 
+    return p;
+}
 static jsonprint_t * array_dec_signed( const char * name, int * dec, size_t number ){
     jsonprint_t * p = &_jsonprint;
     if( !p->_current ){

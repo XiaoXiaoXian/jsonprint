@@ -125,6 +125,16 @@ struct jsonprint_t {
     jsonprint_t * (*str)( const char * name, const char * pstr );
 
     /**
+     * @brief 写入一个对象
+     * @param name  字段名
+     * @param pobject_str  字符串内容;若为 NULL 则序列化为 JSON null(无引号)
+     * @return 句柄
+     * @note  序列化为 "name":"value" 或 "name":null
+     * @warning 不对 pobject_str 内容做转义;若字符串含 "、\、控制字符
+     *          等,可能产生非合法 JSON,需由调用方保证
+     */    
+    jsonprint_t * (*object)( const char * name, const char * pobject_str );
+    /**
      * @brief 写入一个有符号整数数组字段
      * @param name   字段名
      * @param dec    数组首地址
